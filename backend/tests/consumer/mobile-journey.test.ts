@@ -46,7 +46,13 @@ beforeAll(async () => {
       FRONTEND_URL: "http://localhost:3000",
       rateLimits: { windowMs: 60_000, ipMax: 1e6, userMax: 1e6, userWriteMax: 1e6 },
     },
-    { prisma, verifyToken: auth.verifyToken, payments: createFakeGateway().gateway, assistant },
+    {
+      prisma,
+      verifyToken: auth.verifyToken,
+      payments: createFakeGateway().gateway,
+      assistant,
+      authAdmin: { deleteUser: async () => {} },
+    },
   );
   server = app.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
@@ -180,6 +186,16 @@ describe("a mobile app consuming the published contract", () => {
     await api.call("patchMeAddressesById", { token, path: { id }, body: { label: "Casa" } });
     expect((await api.call("getMeAddresses", { token })).body.data).toHaveLength(1);
     expect((await api.call("deleteMeAddressesById", { token, path: { id } })).status).toBe(204);
+  });
+
+  it("deletes the account: the old session stops working", async () => {
+    const token = await tokenFor();
+    await api.call("getMe", { token });
+    const deleted = await api.call("deleteMe", { token, body: { confirm: "ELIMINAR" } });
+    expect(deleted.status).toBe(204);
+    const after = await api.call("getMe", { token });
+    expect(after.status).toBe(403);
+    expect(after.body.error.code).toBe("ACCOUNT_DISABLED");
   });
 
   it("places a cash order with an idempotency key, lists it, reads its detail and cancels it", async () => {

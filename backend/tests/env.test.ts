@@ -79,6 +79,7 @@ describe("configurationWarnings", () => {
         STRIPE_SECRET_KEY: "sk_live_" + "x".repeat(30),
         STRIPE_WEBHOOK_SECRET: "whsec_" + "x".repeat(30),
         FRONTEND_URL: "https://fornea.example",
+        SUPABASE_SECRET_KEY: "sb_secret_" + "x".repeat(30),
       }),
     );
     expect(warnings).toEqual([]);
@@ -102,6 +103,7 @@ describe("configurationWarnings", () => {
     expect(text).toMatch(/documentación/);
     expect(text).toMatch(/HTTPS/);
     expect(text).toMatch(/STRIPE_WEBHOOK_SECRET/);
+    expect(text).toMatch(/SUPABASE_SECRET_KEY/);
   });
 
   it("warns when self-service admin is on without an owner, and stays quiet once OWNER_EMAIL is set", () => {

@@ -129,7 +129,8 @@ export function Privacidad() {
           Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación del
           tratamiento y portabilidad, y retirar tu consentimiento en cualquier momento, llamando al{" "}
           {COMPANY.phone} e indicando el derecho que ejerces. Podemos pedirte que acredites tu
-          identidad. Muchos datos puedes corregirlos tú mismo desde «Mi cuenta».
+          identidad. Muchos datos puedes corregirlos tú mismo desde «Mi cuenta», y también puedes
+          eliminar tu cuenta desde allí o desde la app (ver «Eliminar tu cuenta»).
         </P>
         <P>
           Si consideras que no tratamos tus datos correctamente, puedes presentar una reclamación

@@ -1360,6 +1360,104 @@
           }
         },
         "operationId": "patchMe"
+      },
+      "delete": {
+        "tags": [
+          "Cuenta"
+        ],
+        "summary": "Eliminar mi cuenta",
+        "description": "Exige `{\"confirm\": \"ELIMINAR\"}`. Borra direcciones, carrito y recompensas sin usar; anonimiza el perfil, la copia del cliente en sus pedidos y sus correos; conserva pedidos, tickets, facturas (sin tocarlas), pagos y el libro de puntos, que la ley obliga a guardar. Los puntos se pierden. Después borra el usuario de Supabase Auth: el correo queda libre para una cuenta nueva y cualquier token antiguo recibe 403 `ACCOUNT_DISABLED`. La app debe cerrar la sesión local al recibir 204.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Cuenta eliminada."
+          },
+          "400": {
+            "description": "Falta la confirmación o no es `ELIMINAR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, no es válido o ha caducado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cuenta desactivada o sin permiso para esta operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Hay pedidos en curso (`ACTIVE_ORDERS`) o es una cuenta del personal (`STAFF_ACCOUNT`), que se gestiona en el panel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones (cabecera Retry-After).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado del servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No disponible en este servidor (`ACCOUNT_DELETION_UNAVAILABLE`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "deleteMe"
       }
     },
     "/me/admin-role": {
@@ -13695,6 +13793,19 @@
             "type": "boolean"
           }
         },
+        "additionalProperties": false
+      },
+      "DeleteAccountRequest": {
+        "type": "object",
+        "properties": {
+          "confirm": {
+            "type": "string",
+            "const": "ELIMINAR"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
         "additionalProperties": false
       },
       "CreateAddressRequest": {

@@ -34,6 +34,7 @@ import {
 import { replaceCartSchema } from "../modules/cart/cart.service.js";
 import { quoteSchema } from "../modules/checkout/totals.js";
 import { createOrderSchema } from "../modules/orders/create-order.service.js";
+import { deleteAccountSchema } from "../modules/me/account-deletion.service.js";
 import { updateProfileSchema } from "../modules/me/me.service.js";
 import {
   AdminOrder,
@@ -130,6 +131,7 @@ const REQUEST_SCHEMAS = {
   KitchenStatusRequest: kitchenStatusSchema,
   RedeemRewardRequest: z.object({ rewardId: z.uuid() }).strict(),
   UpdateProfileRequest: updateProfileSchema,
+  DeleteAccountRequest: deleteAccountSchema,
   CreateAddressRequest: createAddressSchema,
   UpdateAddressRequest: updateAddressSchema,
   QuoteRequest: quoteSchema,
@@ -1073,6 +1075,24 @@ function buildBaseDocument(): Json {
           responses: {
             "200": ok("Perfil actualizado.", dataOf("Profile")),
             "400": error("Datos no válidos."),
+            ...AUTH_ERRORS,
+            ...COMMON_ERRORS,
+          },
+        },
+        delete: {
+          tags: ["Cuenta"],
+          summary: "Eliminar mi cuenta",
+          description:
+            'Exige `{"confirm": "ELIMINAR"}`. Borra direcciones, carrito y recompensas sin usar; anonimiza el perfil, la copia del cliente en sus pedidos y sus correos; conserva pedidos, tickets, facturas (sin tocarlas), pagos y el libro de puntos, que la ley obliga a guardar. Los puntos se pierden. Después borra el usuario de Supabase Auth: el correo queda libre para una cuenta nueva y cualquier token antiguo recibe 403 `ACCOUNT_DISABLED`. La app debe cerrar la sesión local al recibir 204.',
+          ...secured,
+          requestBody: { required: true, content: json(ref("DeleteAccountRequest")) },
+          responses: {
+            "204": { description: "Cuenta eliminada." },
+            "400": error("Falta la confirmación o no es `ELIMINAR`."),
+            "409": error(
+              "Hay pedidos en curso (`ACTIVE_ORDERS`) o es una cuenta del personal (`STAFF_ACCOUNT`), que se gestiona en el panel.",
+            ),
+            "503": error("No disponible en este servidor (`ACCOUNT_DELETION_UNAVAILABLE`)."),
             ...AUTH_ERRORS,
             ...COMMON_ERRORS,
           },

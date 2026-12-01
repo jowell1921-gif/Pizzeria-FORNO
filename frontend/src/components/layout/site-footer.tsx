@@ -90,6 +90,15 @@ export async function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/eliminar-cuenta"
+                  transitionTypes={["nav-forward"]}
+                  className="hover:text-gold underline underline-offset-4"
+                >
+                  Eliminar cuenta
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>

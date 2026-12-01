@@ -28,7 +28,8 @@
     "perf": "node scripts/perf.mjs",
     "docs:openapi": "tsx scripts/export-openapi.ts",
     "docs:schema": "tsx scripts/export-schema-diagram.ts",
-    "roles": "tsx --env-file-if-exists=.env scripts/manage-roles.ts"
+    "roles": "tsx --env-file-if-exists=.env scripts/manage-roles.ts",
+    "accounts:purge-auth": "tsx --env-file-if-exists=.env scripts/purge-deleted-auth-users.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

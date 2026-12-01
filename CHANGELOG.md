@@ -2,6 +2,11 @@
 
 ## [Sin publicar]
 
+### Eliminar la cuenta (Google Play y App Store)
+
+- **`DELETE /me`** con `{"confirm": "ELIMINAR"}`: borra direcciones, carrito y claves de idempotencia; cancela las recompensas sin usar; anonimiza el perfil (correo `deleted-<id>@deleted.invalid`, que libera el real), la copia del cliente en sus pedidos y sus correos (los pendientes no se envían). Se conservan pedidos, tickets, facturas (intactas: llevan su propia copia de los datos fiscales), pagos y el libro de puntos. Después borra el usuario de Supabase Auth con `SUPABASE_SECRET_KEY`; si falla, la cuenta ya está desactivada y `npm run accounts:purge-auth` lo reintenta. Errores `409 ACTIVE_ORDERS`, `409 STAFF_ACCOUNT` (personal y `OWNER_EMAIL`) y `503 ACCOUNT_DELETION_UNAVAILABLE` (sin la clave secreta; en producción se avisa al arrancar).
+- Web: tarjeta **«Eliminar mi cuenta»** en «Mi cuenta» (escribir ELIMINAR para confirmar) y página pública **`/eliminar-cuenta`** (la URL que pide Google Play), enlazada desde el pie y desde la política de privacidad.
+
 ### Cierre: producción, monitorización y copias
 
 - `docs/deployment/produccion-actual.md`: cómo está desplegada la demostración (servicios, DNS, variables por nombre, configuración, operaciones y los problemas que aparecieron con su solución).

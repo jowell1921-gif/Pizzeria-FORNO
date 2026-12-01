@@ -13,6 +13,7 @@ import { PromoCodeCard } from "./promo-code-card";
 import { ROLE_LABELS } from "./profile";
 import { RedemptionsCard } from "./redemptions-card";
 import { useProfile } from "./profile-context";
+import { DeleteAccountCard } from "./delete-account-card";
 import { SecurityCard } from "./security-card";
 import { SignOutButton } from "./sign-out-button";
 
@@ -76,6 +77,7 @@ export function AccountDashboard() {
           <PersonalDataCard />
           <AddressesCard />
           <SecurityCard />
+          <DeleteAccountCard />
         </div>
       </div>
     </div>

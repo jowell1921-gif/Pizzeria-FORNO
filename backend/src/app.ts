@@ -29,6 +29,7 @@ import {
   createLoyaltyProgramRouter,
   createLoyaltyRouter,
 } from "./modules/loyalty/loyalty.routes.js";
+import type { AuthUserAdmin } from "./modules/me/auth-admin.js";
 import { createMeRouter } from "./modules/me/me.routes.js";
 import { createAssistantRouter } from "./modules/assistant/assistant.routes.js";
 import type { AssistantService } from "./modules/assistant/assistant.service.js";
@@ -47,6 +48,8 @@ export interface AppDependencies {
   storage?: ImageStorage;
   /** Pasarela de pago (Stripe). Sin ella no hay pago online ni webhook. */
   payments?: PaymentGateway;
+  /** Administración de usuarios de Supabase Auth. Sin ella, eliminar la cuenta responde 503. */
+  authAdmin?: AuthUserAdmin;
   /** Asistente con IA (PizzAI). Sin él, `/assistant/chat` responde 503 y la web usa el modo de demostración. */
   assistant?: AssistantService;
 }
@@ -134,7 +137,12 @@ export function createApp(options: AppOptions, deps?: AppDependencies): Express 
       "/api/v1/me",
       authenticate,
       ...userLimits,
-      createMeRouter(prisma, options.SELF_ADMIN_ENABLED ?? false, options.OWNER_EMAIL),
+      createMeRouter(
+        prisma,
+        options.SELF_ADMIN_ENABLED ?? false,
+        options.OWNER_EMAIL,
+        deps.authAdmin,
+      ),
     );
     app.use(
       "/api/v1/admin",

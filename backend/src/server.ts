@@ -3,6 +3,7 @@ import { createSupabaseTokenVerifier } from "./auth/token-verifier.js";
 import { configurationWarnings, frontendUrl, loadEnv, selfAdminEnabled } from "./config/env.js";
 import { createPrismaClient } from "./db/client.js";
 import { createSupabaseStorage } from "./modules/admin/storage.js";
+import { createSupabaseAuthAdmin } from "./modules/me/auth-admin.js";
 import { createLogMailer, createResendMailer } from "./modules/notifications/mailer.js";
 import { startNotificationWorker } from "./modules/notifications/notification.service.js";
 import { startMaintenanceWorker } from "./modules/orders/maintenance.service.js";
@@ -68,6 +69,10 @@ const app = createApp(
             url: env.SUPABASE_URL,
             secretKey: env.SUPABASE_SECRET_KEY,
             bucket: env.SUPABASE_STORAGE_BUCKET,
+          }),
+          authAdmin: createSupabaseAuthAdmin({
+            url: env.SUPABASE_URL,
+            secretKey: env.SUPABASE_SECRET_KEY,
           }),
         }
       : {}),

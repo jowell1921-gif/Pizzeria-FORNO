@@ -19,8 +19,9 @@ const envSchema = z.object({
   /** URL del proyecto de Supabase (https://<ref>.supabase.co). De ahí salen el emisor y el JWKS. */
   SUPABASE_URL: z.url().transform((value) => value.replace(/\/+$/, "")),
   /**
-   * Clave secreta de Supabase (`sb_secret_…`), solo para subir imágenes a Storage. Opcional: sin ella
-   * la subida de fotos queda desactivada. Nunca debe llegar al navegador ni a Flutter.
+   * Clave secreta de Supabase (`sb_secret_…`): subir imágenes a Storage y borrar el usuario de
+   * Supabase Auth cuando un cliente elimina su cuenta. Opcional: sin ella ambas cosas responden 503
+   * (en producción se avisa al arrancar). Nunca debe llegar al navegador ni a Flutter.
    */
   SUPABASE_SECRET_KEY: z.string().min(20).optional(),
   /** Bucket público de Storage para las fotos de producto. */
@@ -145,6 +146,11 @@ export function configurationWarnings(env: Env): string[] {
     if (selfAdminEnabled(env) && !env.OWNER_EMAIL) {
       warnings.push(
         "Sin OWNER_EMAIL: cualquier administrador puede modificar carta, promociones, FORNEA CLUB y local.",
+      );
+    }
+    if (!env.SUPABASE_SECRET_KEY) {
+      warnings.push(
+        "Falta SUPABASE_SECRET_KEY: los clientes no pueden eliminar su cuenta (lo exigen Google Play y App Store) ni se suben fotos.",
       );
     }
     if (env.API_DOCS_ENABLED) {
